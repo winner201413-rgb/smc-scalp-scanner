@@ -489,3 +489,17 @@ export default function PriceChart({
         <text x={padLeft + innerW + 4} y={liveY + 2.5} fill="#05070a" fontSize="6.5" fontFamily="monospace" fontWeight="bold">
           {safePrice(effectiveLive)}
         </text>
+        {hoverPrice !== null && hoverX !== null && hoverY !== null && hoverX > padLeft && hoverX < padLeft + innerW && (
+          <g>
+            <line x1={hoverX} y1={padTop} x2={hoverX} y2={padTop + innerH} stroke="#64748b" strokeWidth="0.5" strokeDasharray="2 2" />
+            <line x1={padLeft} y1={hoverY} x2={padLeft + innerW} y2={hoverY} stroke="#64748b" strokeWidth="0.5" strokeDasharray="2 2" />
+            <rect x={padLeft + innerW} y={hoverY - 5} width={padRight - 2} height={10} rx="2" fill="#334155" />
+            <text x={padLeft + innerW + 4} y={hoverY + 2.5} fill="#f8fafc" fontSize="6.5" fontFamily="monospace">
+              {safePrice(hoverPrice)}
+            </text>
+          </g>
+        )}
+      </svg>
+    </div>
+  );
+}
