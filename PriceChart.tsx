@@ -253,4 +253,239 @@ export default function PriceChart({
 
   return (
     <div className="rounded-xl border border-term-edge bg-term-panel overflow-hidden">
-      <div className="flex items-center justify-between border-b border-term-edge px-
+      <div className="flex items-center justify-between border-b border-term-edge px-2 py-1.5">
+        <div className="flex items-center gap-1">
+          <div className="flex rounded-md border border-term-edge2 overflow-hidden">
+            {TF_OPTIONS.map((t) => (
+              <button
+                key={t}
+                onClick={() => onTfChange(t)}
+                className={`px-2 py-1 text-[10px] font-bold tracking-wider transition-colors ${
+                  tf === t ? 'bg-info/20 text-info' : 'bg-term-panel2 text-term-dim hover:text-term-text'
+                }`}
+              >
+                {t.toUpperCase()}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1">
+          {TOOLS.map((t) => {
+            const I = t.icon;
+            return (
+              <button
+                key={t.id}
+                onClick={() => setTool(t.id)}
+                className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors ${
+                  tool === t.id ? 'bg-accent/20 text-accent' : 'bg-term-panel2 text-term-dim hover:text-term-text'
+                }`}
+                aria-label={t.label}
+                title={t.label}
+              >
+                <I className="h-3.5 w-3.5" />
+              </button>
+            );
+          })}
+          <button
+            onClick={clearDrawings}
+            className="flex h-7 w-7 items-center justify-center rounded-md bg-term-panel2 text-term-dim hover:text-bear"
+            aria-label="Borrar dibujos"
+            title="Borrar dibujos"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </button>
+          <div className="relative">
+            <button
+              onClick={() => setShowIndicators((v) => !v)}
+              className={`flex h-7 items-center gap-1 rounded-md px-2 text-[10px] font-bold tracking-wider transition-colors ${
+                showIndicators ? 'bg-accent/20 text-accent' : 'bg-term-panel2 text-term-dim hover:text-term-text'
+              }`}
+            >
+              <Activity className="h-3.5 w-3.5" />
+              IND
+              <ChevronDown className="h-3 w-3" />
+            </button>
+            {showIndicators && (
+              <div className="absolute right-0 top-8 z-20 w-40 rounded-lg border border-term-edge bg-term-panel p-1.5 shadow-xl">
+                <div className="flex items-center justify-between px-1 pb-1">
+                  <span className="text-[9px] font-bold uppercase tracking-wider text-term-muted">Indicadores</span>
+                  <button onClick={() => setShowIndicators(false)}>
+                    <X className="h-3 w-3 text-term-dim" />
+                  </button>
+                </div>
+                {INDICATOR_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.id}
+                    onClick={() => toggleIndicator(opt.id)}
+                    className="flex w-full items-center justify-between rounded px-1.5 py-1.5 text-[10px] hover:bg-term-panel2"
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <span className="h-2 w-2 rounded-full" style={{ background: opt.color }} />
+                      <span className="text-term-text">{opt.label}</span>
+                    </span>
+                    <span className={`text-[9px] font-bold ${enabledIndicators.has(opt.id) ? 'text-accent' : 'text-term-muted'}`}>
+                      {enabledIndicators.has(opt.id) ? 'ON' : 'OFF'}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between px-2 py-1">
+        <span className="text-[10px] font-bold uppercase tracking-wider text-term-dim">{tf.toUpperCase()}</span>
+        <div className="flex items-center gap-2 text-[10px] tabular">
+          {hoverPrice !== null && hoverX !== null && hoverX > padLeft && hoverX < padLeft + innerW ? (
+            <span className="text-term-text font-bold">{safePrice(hoverPrice)}</span>
+          ) : (
+            <span className={`font-bold ${liveUp ? 'text-bull' : 'text-bear'}`}>{safePrice(effectiveLive)}</span>
+          )}
+          {tool !== 'cursor' && (
+            <span className="flex items-center gap-1 text-accent">
+              <Pencil className="h-3 w-3" />
+              {tool}
+            </span>
+          )}
+        </div>
+      </div>
+
+      <svg
+        ref={svgRef}
+        viewBox={`0 0 ${W} ${H}`}
+        className="w-full select-none"
+        style={{ display: 'block', cursor: 'crosshair' }}
+        preserveAspectRatio="none"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerLeave={() => {
+          setHoverPrice(null);
+          setHoverX(null);
+          handlePointerUp();
+        }}
+      >
+        <defs>
+          <linearGradient id="chartFill2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="rgba(62,166,255,0.12)" />
+            <stop offset="100%" stopColor="rgba(62,166,255,0)" />
+          </linearGradient>
+        </defs>
+
+        {gridLines.map((g, i) => (
+          <g key={i}>
+            <line x1={padLeft} y1={g.y} x2={padLeft + innerW} y2={g.y} stroke="#1a212c" strokeWidth="0.5" strokeDasharray="2 3" />
+            <text x={padLeft + innerW + 4} y={g.y + 3} fill="#4a5868" fontSize="6.5" fontFamily="monospace">
+              {safePrice(g.price)}
+            </text>
+          </g>
+        ))}
+
+        <path
+          d={`${closePath} L ${xOf(data.length - 1).toFixed(1)} ${(padTop + innerH).toFixed(1)} L ${padLeft.toFixed(1)} ${(padTop + innerH).toFixed(1)} Z`}
+          fill="url(#chartFill2)"
+        />
+        <path d={closePath} fill="none" stroke="#3ea6ff" strokeWidth="0.6" opacity="0.3" />
+
+        {orderBlocks.map((ob, i) => {
+          const obIdx = data.findIndex((c) => c.openTime === ob.time);
+          const startI = obIdx >= 0 ? obIdx : 0;
+          const x = xOf(startI);
+          const yHi = yOf(ob.high);
+          const yLo = yOf(ob.low);
+          const color = ob.direction === 'bull' ? 'rgba(22,224,136,0.10)' : 'rgba(255,82,119,0.10)';
+          const stroke = ob.direction === 'bull' ? 'rgba(22,224,136,0.5)' : 'rgba(255,82,119,0.5)';
+          return (
+            <g key={`ob-${i}`}>
+              <rect x={x - candleW * 2} y={yHi} width={Math.max(1, innerW - x + candleW * 2)} height={Math.max(1, yLo - yHi)} fill={color} stroke={stroke} strokeWidth="0.4" strokeDasharray="2 2" />
+              <text x={x - candleW * 2 + 2} y={yHi + 6} fill={ob.direction === 'bull' ? '#16e088' : '#ff5277'} fontSize="6" fontFamily="monospace">
+                OB {ob.tf}
+              </text>
+            </g>
+          );
+        })}
+
+        {fvgs.map((f, i) => {
+          const fIdx = data.findIndex((c) => c.openTime === f.time);
+          const startI = fIdx >= 0 ? fIdx : 0;
+          const x = xOf(startI);
+          const yHi = yOf(f.high);
+          const yLo = yOf(f.low);
+          const color = f.direction === 'bull' ? 'rgba(62,166,255,0.08)' : 'rgba(185,138,255,0.08)';
+          const stroke = f.direction === 'bull' ? 'rgba(62,166,255,0.4)' : 'rgba(185,138,255,0.4)';
+          return (
+            <g key={`fvg-${i}`}>
+              <rect x={x - candleW} y={yHi} width={Math.max(1, innerW - x + candleW)} height={Math.max(1, yLo - yHi)} fill={color} stroke={stroke} strokeWidth="0.4" strokeDasharray="1 2" />
+              <text x={x - candleW + 2} y={yHi + 6} fill={f.direction === 'bull' ? '#3ea6ff' : '#b98aff'} fontSize="6" fontFamily="monospace">
+                FVG {f.tf}
+              </text>
+            </g>
+          );
+        })}
+
+        {keyLevels.slice(0, 6).map((l, i) => {
+          const y = yOf(l.price);
+          if (y < padTop || y > padTop + innerH) return null;
+          const isRes = l.type === 'resistance';
+          return (
+            <g key={`kl-${i}`}>
+              <line x1={padLeft} y1={y} x2={padLeft + innerW} y2={y} stroke={isRes ? '#ff5277' : '#16e088'} strokeWidth="0.5" strokeDasharray="4 2" opacity="0.3" />
+              <text x={padLeft + innerW + 4} y={y + 3} fill={isRes ? '#a8334f' : '#0c8f54'} fontSize="6" fontFamily="monospace">
+                {safePrice(l.price)}
+              </text>
+            </g>
+          );
+        })}
+
+        {visibleIndicators.map((line, li) => {
+          const pts = line.points.filter((p) => p.x >= 0 && p.x < data.length && Number.isFinite(p.y));
+          if (pts.length < 2) return null;
+          const path = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xOf(p.x).toFixed(1)} ${yOf(p.y).toFixed(1)}`).join(' ');
+          return <path key={`ind-${li}`} d={path} fill="none" stroke={line.color} strokeWidth="0.8" opacity="0.85" />;
+        })}
+
+        {data.map((c, i) => {
+          const x = xOf(i);
+          const vh = ((c.volume || 0) / maxVol) * volH;
+          const bullish = c.close >= c.open;
+          return (
+            <rect
+              key={`vol-${i}`}
+              x={x - Math.max(1, candleW * 0.3)}
+              y={padTop + innerH + 2}
+              width={Math.max(1, candleW * 0.6)}
+              height={Math.max(0.5, vh)}
+              fill={bullish ? 'rgba(22,224,136,0.25)' : 'rgba(255,82,119,0.25)'}
+            />
+          );
+        })}
+
+        {data.map((c, i) => {
+          const x = xOf(i);
+          const bodyW = Math.max(1, candleW * 0.62);
+          const yOpen = yOf(c.open);
+          const yClose = yOf(c.close);
+          const yHigh = yOf(c.high);
+          const yLow = yOf(c.low);
+          const bullish = c.close >= c.open;
+          const color = bullish ? '#16e088' : '#ff5277';
+          const bodyTop = Math.min(yOpen, yClose);
+          const bodyH = Math.max(1, Math.abs(yClose - yOpen));
+          return (
+            <g key={`c-${i}`}>
+              <line x1={x} y1={yHigh} x2={x} y2={yLow} stroke={color} strokeWidth="0.6" opacity="0.8" />
+              <rect x={x - bodyW / 2} y={bodyTop} width={bodyW} height={bodyH} fill={color} opacity="0.9" rx="0.5" />
+            </g>
+          );
+        })}
+
+        {drawings.map((d) => renderDrawing(d))}
+        {drafting && renderDrawing(drafting, true)}
+
+        <line x1={padLeft} y1={liveY} x2={padLeft + innerW} y2={liveY} stroke={liveUp ? '#16e088' : '#ff5277'} strokeWidth="0.7" strokeDasharray="3 2" />
+        <rect x={padLeft + innerW} y={liveY - 5} width={padRight - 2} height={10} rx="2" fill={liveUp ? '#16e088' : '#ff5277'} />
+        <text x={padLeft + innerW + 4} y={liveY + 2.5} fill="#05070a" fontSize="6.5" fontFamily="monospace" fontWeight="bold">
+          {safePrice(effectiveLive)}
+        </text>
