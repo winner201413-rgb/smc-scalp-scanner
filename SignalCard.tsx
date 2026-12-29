@@ -10,8 +10,8 @@ import {
   AlertCircle,
   CheckCircle2,
 } from 'lucide-react';
-import type { Signal } from '@/lib/smc';
-import { fmtPrice } from '@/lib/format';
+import type { Signal } from './smc';
+import { fmtPrice } from './format';
 
 interface SignalCardProps {
   signal: Signal;
