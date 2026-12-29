@@ -11,8 +11,8 @@ import {
   ShieldX,
   Timer,
 } from 'lucide-react';
-import type { StoredSignal, SignalStatus } from '@/lib/signalStore';
-import { fmtPrice, fmtTime } from '@/lib/format';
+import type { StoredSignal, SignalStatus } from './signalStore';
+import { fmtPrice, fmtTime } from './format';
 
 interface SignalHistoryProps {
   signals: StoredSignal[];
@@ -134,93 +134,3 @@ function HistoryRow({
               {signal.direction === 'short' && livePrice < signal.entry && (
                 <span className="text-bull"> · en beneficio</span>
               )}
-              {signal.direction === 'short' && livePrice > signal.entry && (
-                <span className="text-bear"> · en pérdida</span>
-              )}
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
-export default function SignalHistory({
-  signals,
-  livePrice,
-  onArchive,
-  onArchiveAllClosed,
-  onClearOld,
-}: SignalHistoryProps) {
-  const [showArchived, setShowArchived] = useState(false);
-  const safeSignals = Array.isArray(signals) ? signals : [];
-  const visible = safeSignals.filter((s) => (showArchived ? s.archived : !s.archived));
-  const vigentes = safeSignals.filter((s) => s.status === 'vigente' && !s.archived).length;
-  const cerradas = safeSignals.filter((s) => s.status !== 'vigente' && !s.archived).length;
-  const archivedCount = safeSignals.filter((s) => s.archived).length;
-
-  return (
-    <div className="rounded-xl border border-term-edge bg-term-panel overflow-hidden">
-      <div className="flex items-center justify-between border-b border-term-edge px-3 py-2">
-        <div className="flex items-center gap-1.5">
-          <History className="h-3.5 w-3.5 text-info" />
-          <span className="text-[10px] font-bold uppercase tracking-wider text-term-dim">Historial de Señales</span>
-          {vigentes > 0 && (
-            <span className="rounded-full bg-bull/15 px-1.5 py-0.5 text-[8px] font-extrabold text-bull">
-              {vigentes} VIGENTES
-            </span>
-          )}
-          {cerradas > 0 && (
-            <span className="rounded-full bg-term-panel2 px-1.5 py-0.5 text-[8px] font-extrabold text-term-dim">
-              {cerradas} CERRADAS
-            </span>
-          )}
-        </div>
-        <div className="flex items-center gap-1">
-          {cerradas > 0 && (
-            <button
-              onClick={onArchiveAllClosed}
-              className="flex items-center gap-1 rounded border border-term-edge2 bg-term-panel2 px-1.5 py-0.5 text-[9px] font-bold text-term-dim hover:text-term-text"
-              title="Archivar todas las señales cerradas"
-            >
-              <Archive className="h-3 w-3" />
-              Archivar cerradas
-            </button>
-          )}
-          <button
-            onClick={onClearOld}
-            disabled={vigentes === 0}
-            className="flex items-center gap-1 rounded border border-term-edge2 bg-term-panel2 px-1.5 py-0.5 text-[9px] font-bold text-term-dim hover:text-bear disabled:opacity-40"
-            title="Borrar todas menos las vigentes"
-          >
-            <Trash2 className="h-3 w-3" />
-            Limpiar
-          </button>
-        </div>
-      </div>
-
-      {visible.length === 0 ? (
-        <div className="px-3 py-3 text-[11px] text-term-muted">
-          {showArchived
-            ? 'No hay señales archivadas.'
-            : 'Aún no hay señales registradas. Aparecerán aquí cuando el scanner detecte una oportunidad válida.'}
-        </div>
-      ) : (
-        <div className="divide-y divide-term-edge">
-          {visible.slice(0, 20).map((s) => (
-            <HistoryRow key={s.id} signal={s} livePrice={livePrice} onArchive={onArchive} />
-          ))}
-        </div>
-      )}
-
-      {archivedCount > 0 && (
-        <button
-          onClick={() => setShowArchived((v) => !v)}
-          className="w-full border-t border-term-edge px-3 py-1.5 text-[9px] font-bold uppercase tracking-wider text-term-dim hover:text-term-text"
-        >
-          {showArchived ? 'Ver señales activas' : `Ver archivadas (${archivedCount})`}
-        </button>
-      )}
-    </div>
-  );
-}
