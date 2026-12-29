@@ -1,5 +1,5 @@
-import type { KeyLevel, OrderBlock, FairValueGap } from '@/lib/smc';
-import { fmtPrice } from '@/lib/format';
+import type { KeyLevel, OrderBlock, FairValueGap } from './smc';
+import { fmtPrice } from './format';
 import { Layers, Box, Flame } from 'lucide-react';
 
 interface LevelsTableProps {
