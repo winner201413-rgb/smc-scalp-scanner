@@ -197,3 +197,4 @@ export default function SignalCard({ signal, updatedAt }: SignalCardProps) {
     </div>
   );
 }
+{a.signal && <SignalCard signal={a.signal} updatedAt={a.fetchedAt} />}
