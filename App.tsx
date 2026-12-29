@@ -514,3 +514,14 @@ export default function App() {
     </div>
   );
 }
+const sig = result?.signal;
+if (sig?.active) {
+  const key = `${sym}-${sig.direction}-${(sig.entry ?? 0).toFixed(0)}-${(sig.stop ?? 0).toFixed(0)}-${(sig.takeProfit ?? 0).toFixed(0)}`;
+  if (key !== lastSignalKeyRef.current) {
+    lastSignalKeyRef.current = key;
+    if (soundRef.current) playSignalAlert(sig.direction);
+  }
+  setStoredSignals((prev) => addSignal(prev, sig, sym).list);
+} else {
+  lastSignalKeyRef.current = '';
+}
