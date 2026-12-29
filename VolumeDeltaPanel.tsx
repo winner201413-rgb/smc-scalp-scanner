@@ -1,5 +1,5 @@
-import type { VolumeDeltaBar, DeltaSummary } from '@/lib/smc';
-import { fmtVol } from ./format';
+import type { VolumeDeltaBar, DeltaSummary } from './smc';
+import { fmtVol } from './format';
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
 
 interface VolumeDeltaPanelProps {
