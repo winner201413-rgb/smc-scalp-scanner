@@ -1,7 +1,7 @@
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
-import type { Asset, Quote, Symbol } from '@/lib/binance';
-import type { Direction } from '@/lib/smc';
-import { fmtPrice, fmtPriceShort } from '@/lib/format';
+import type { Asset, Quote, Symbol } from './binance';
+import type { Direction } from './smc';
+import { fmtPrice, fmtPriceShort } from './format';
 
 interface HeaderProps {
   symbol: Symbol;
